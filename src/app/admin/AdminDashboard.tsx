@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import LinePanel from "@/components/admin/LinePanel";
 import PendingList from "@/components/admin/PendingList";
+import SlotControls from "@/components/admin/SlotControls";
 import { btnDanger, btnSecondary } from "@/components/admin/ui";
 import Header from "@/components/Header";
 import ReconnectingPill from "@/components/ReconnectingPill";
@@ -9,7 +10,7 @@ import { useAdminState } from "@/hooks/useAdminState";
 import type { AdminEntry } from "@/lib/api-types";
 
 export default function AdminDashboard() {
-  const { data, offline, error, setError, act, clockOffset } = useAdminState();
+  const { data, offline, error, setError, busy, act, clockOffset } = useAdminState();
 
   // Re-render every 15s so "3 min ago" labels stay fresh.
   const [, tick] = useState(0);
@@ -56,11 +57,7 @@ export default function AdminDashboard() {
         <p className="p-6 text-ink-muted">Loading…</p>
       ) : (
         <div className="flex flex-1 flex-col gap-4 p-4">
-          {/* Now Speaking + timer controls arrive in Phase 5 */}
-          <section className="rounded-2xl border border-ink/10 bg-surface-raised px-4 py-3 shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-wide text-ink-muted">Now speaking</p>
-            <p className="text-2xl font-bold">{data.speaker?.name ?? "—"}</p>
-          </section>
+          <SlotControls data={data} clockOffset={clockOffset.current} busy={busy} act={act} />
 
           <div className="grid flex-1 gap-4 lg:grid-cols-2">
             <PendingList pending={data.pending} now={now} onApprove={approve} onReject={reject} />
