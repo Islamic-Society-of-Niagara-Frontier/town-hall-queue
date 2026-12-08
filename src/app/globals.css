@@ -8,19 +8,30 @@
  * The logo lives at public/logo.svg (rendered by src/components/Header.tsx).
  */
 :root {
-  --brand: 37 99 235;        /* primary / normal timer color */
+  /* ISNF brand palette (see brand/), tuned for WCAG AA contrast. */
+  --brand: 24 54 90;         /* #18365a navy — primary, timer tile, buttons (12.3:1 w/ white) */
   --brand-fg: 255 255 255;   /* text on brand */
-  --brand-soft: 219 234 254;
-  --surface: 248 250 252;    /* page background */
+  --brand-soft: 232 239 246; /* #e8eff6 light navy tint — badges */
+  --accent: 143 82 41;       /* #8f5229 copper (darkened #ad6736 for AA text, 6.2:1) */
+  --accent-light: 173 103 54;/* #ad6736 brand copper — decorative only (rules, dots) */
+  --sky: 43 143 187;         /* #2b8fbb brand light blue — decorative / focus accents */
+  --surface: 248 245 241;    /* #f8f5f1 warm off-white (sand family) — page background */
   --surface-raised: 255 255 255;
-  --ink: 15 23 42;           /* main text */
-  --ink-muted: 100 116 139;
-  --danger: 220 38 38;       /* timer end color / destructive actions */
-  --success: 22 163 74;
+  --ink: 15 34 56;           /* #0f2238 main text (14.8:1) */
+  --ink-muted: 77 93 110;    /* #4d5d6e secondary text (6.2:1 on surface; palette slate is too light) */
+  --danger: 180 35 24;       /* #b42318 timer end / destructive (6.6:1 w/ white) */
+  --success: 29 107 58;      /* #1d6b3a approve (6.5:1 w/ white) */
 }
 
 html, body { height: 100%; }
 body { @apply bg-surface text-ink antialiased; }
 
-@keyframes timer-flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
-.timer-flash { animation: timer-flash 1s steps(1, end) infinite; }
+/* Timer tile flash (F1.7): a dark overlay pulses on/off once per second over
+   the tile color. Darkening keeps white digits readable (≥ 6.5:1) and 1 Hz is
+   well under the WCAG 2.3.1 limit of 3 flashes per second. */
+@keyframes timer-flash { 0%, 100% { opacity: 0; } 50% { opacity: 0.38; } }
+.timer-flash-overlay { animation: timer-flash 1s steps(1, end) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  /* Gentler fade instead of a hard on/off for users who ask for less motion. */
+  .timer-flash-overlay { animation: timer-flash 2s ease-in-out infinite; }
+}

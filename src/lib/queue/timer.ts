@@ -105,8 +105,20 @@ export function clearTimer(): TimerState {
 
 export type RGB = [number, number, number];
 
-/** Linear blend between two RGB colors. */
+const toLinear = (c: number) => {
+  const x = c / 255;
+  return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+};
+const toSrgb = (l: number) => {
+  const x = l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055;
+  return Math.round(Math.min(1, Math.max(0, x)) * 255);
+};
+
+/**
+ * Blend two sRGB colors in linear light. Mixing navy -> red this way gives a
+ * rich wine-red midpoint instead of the muddy plum a naive RGB average makes.
+ */
 export function mixRgb(from: RGB, to: RGB, ratio: number): RGB {
   const r = Math.min(1, Math.max(0, ratio));
-  return [0, 1, 2].map((i) => Math.round(from[i] + (to[i] - from[i]) * r)) as RGB;
+  return [0, 1, 2].map((i) => toSrgb(toLinear(from[i]) + (toLinear(to[i]) - toLinear(from[i])) * r)) as RGB;
 }

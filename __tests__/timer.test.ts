@@ -50,10 +50,19 @@ describe("color rule (F1.7)", () => {
     expect(redRatio(0, 0)).toBe(1);
   });
 
-  it("mixRgb blends brand -> red", () => {
-    expect(mixRgb([0, 0, 0], [200, 100, 50], 0)).toEqual([0, 0, 0]);
-    expect(mixRgb([0, 0, 0], [200, 100, 50], 0.5)).toEqual([100, 50, 25]);
-    expect(mixRgb([0, 0, 0], [200, 100, 50], 2)).toEqual([200, 100, 50]);
+  it("mixRgb blends brand -> red: exact endpoints, clamped, monotonic", () => {
+    const navy: [number, number, number] = [24, 54, 90];
+    const red: [number, number, number] = [180, 35, 24];
+    expect(mixRgb(navy, red, 0)).toEqual(navy);
+    expect(mixRgb(navy, red, 1)).toEqual(red);
+    expect(mixRgb(navy, red, 2)).toEqual(red);
+    expect(mixRgb(navy, red, -1)).toEqual(navy);
+    let prevR = -1;
+    for (let t = 0; t <= 1; t += 0.05) {
+      const [r] = mixRgb(navy, red, t);
+      expect(r).toBeGreaterThanOrEqual(prevR); // red channel only rises
+      prevR = r;
+    }
   });
 });
 

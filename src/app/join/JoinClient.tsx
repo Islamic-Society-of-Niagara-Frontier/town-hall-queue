@@ -104,7 +104,7 @@ function JoinForm({ onJoined }: { onJoined: () => Promise<void> }) {
         }}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? "name-error" : undefined}
-        className={`rounded-xl border bg-surface-raised px-4 py-4 text-lg outline-none focus:ring-2 focus:ring-brand ${error ? "border-danger" : "border-ink/20"}`}
+        className={`rounded-xl border bg-surface-raised px-4 py-4 text-lg outline-none placeholder:text-ink-muted/80 focus:ring-2 focus:ring-brand ${error ? "border-danger" : "border-ink/20"}`}
         placeholder="e.g. Sam Lee"
       />
       {error && <p id="name-error" className="-mt-2 text-sm text-danger">{error}</p>}
@@ -161,7 +161,7 @@ function StatusScreen({
             <h2 className="text-4xl font-bold text-brand">You&apos;re next!</h2>
           ) : (
             <h2 className="text-3xl font-bold">
-              You are <span className="text-brand">{ordinal(entry.rank ?? 0)}</span> in line
+              You are <span className="text-accent">{ordinal(entry.rank ?? 0)}</span> in line
             </h2>
           )}
           {name}

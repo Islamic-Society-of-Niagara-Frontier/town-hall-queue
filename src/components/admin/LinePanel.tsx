@@ -118,7 +118,7 @@ function AddName({ onAdd }: { onAdd: (name: string) => Promise<boolean> }) {
             setName(e.target.value);
             if (error) setError(null);
           }}
-          className={`min-w-0 flex-1 rounded-lg border bg-surface-raised px-3 py-2 outline-none focus:ring-2 focus:ring-brand ${error ? "border-danger" : "border-ink/20"}`}
+          className={`min-w-0 flex-1 rounded-lg border bg-surface-raised px-3 py-2 outline-none placeholder:text-ink-muted/80 focus:ring-2 focus:ring-brand ${error ? "border-danger" : "border-ink/20"}`}
         />
         <button disabled={submitting} className={btnPrimary}>Add</button>
       </div>

@@ -42,28 +42,36 @@ export default function DisplayClient() {
         </ol>
       </section>
 
-      {/* Center: Now Speaking + timer */}
-      <section className="flex min-h-0 flex-col items-center justify-center rounded-3xl bg-surface-raised p-[3vh] text-center shadow-sm">
-        <p className="text-[max(18px,2.2vh)] font-semibold uppercase tracking-widest text-ink-muted">Now speaking</p>
-        <p className="mt-[1vh] line-clamp-2 break-words text-[max(36px,5.5vh)] font-bold leading-tight">
-          {state?.speaker?.name ?? "—"}
-        </p>
-        <div className="mt-[4vh]">
-          {state && (
-            <Timer timer={state.timer} durationS={state.durationS} clockOffset={clockOffset.current} className="text-[max(120px,17vh)]" />
-          )}
-        </div>
-        {!state?.speaker && line[0] && (
-          <p className="mt-[2vh] text-[max(24px,3vh)] text-ink-muted">
-            Up next: <span className="font-semibold text-ink">{line[0].name}</span>
+      {/* Center: the whole tile is the timer (color blend + flash) */}
+      {state ? (
+        <Timer
+          timer={state.timer}
+          durationS={state.durationS}
+          clockOffset={clockOffset.current}
+          className="flex min-h-0 flex-col items-center justify-center rounded-3xl p-[3vh] text-center shadow-sm"
+          pausedClassName="text-[max(20px,2.4vh)]"
+          digitsClassName="mt-[4vh] text-[max(120px,17vh)]"
+          footer={
+            !state.speaker && line[0] ? (
+              <p className="mt-[1vh] text-[max(24px,3vh)] text-white/85">
+                Up next: <span className="font-semibold text-white">{line[0].name}</span>
+              </p>
+            ) : null
+          }
+        >
+          <p className="text-[max(18px,2.2vh)] font-semibold uppercase tracking-widest text-white/85">Now speaking</p>
+          <p className="mt-[1vh] line-clamp-2 break-words text-[max(36px,5.5vh)] font-bold leading-tight">
+            {state.speaker?.name ?? "—"}
           </p>
-        )}
-      </section>
+        </Timer>
+      ) : (
+        <section className="rounded-3xl bg-brand shadow-sm" />
+      )}
 
       {/* Right: total + live line */}
       <section className="flex min-h-0 flex-col overflow-hidden rounded-3xl bg-surface-raised p-[3vh] shadow-sm">
         <h2 className="mb-[1.5vh] text-[max(28px,4vh)] font-bold">
-          <span className="text-brand">{line.length}</span> in line
+          <span className="text-accent">{line.length}</span> in line
         </h2>
         {line.length === 0 ? (
           <p className="text-[max(28px,3.4vh)] text-ink-muted">No one in line yet. Scan the QR code to join!</p>

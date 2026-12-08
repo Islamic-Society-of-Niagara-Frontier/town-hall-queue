@@ -1,22 +1,18 @@
 "use client";
-import { useEffect, useState } from "react";
-import { timerView } from "@/lib/queue/timer";
+import TimerTile from "@/components/Timer";
 import type { TimerState } from "@/lib/queue/types";
 
-/** Small countdown for the speaker's phone, synced to the server clock. */
+/** Speaker's phone: same color tile as the display, compact. */
 export default function SpeakerCountdown({ timer, durationS, clockOffset }: { timer: TimerState; durationS: number; clockOffset: number }) {
-  const [now, setNow] = useState(() => Date.now() + clockOffset);
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now() + clockOffset), 250);
-    return () => clearInterval(id);
-  }, [clockOffset]);
-
-  const v = timerView(timer, now, durationS);
-  if (v.expired) return <p className="mt-4 text-2xl font-semibold text-danger">Time&apos;s up — please wrap up</p>;
   return (
-    <p className="mt-4 text-5xl font-bold tabular-nums">
-      {v.label}
-      {v.paused && <span className="ml-3 align-middle text-lg font-medium text-ink-muted">Paused</span>}
-    </p>
+    <TimerTile
+      timer={timer}
+      durationS={durationS}
+      clockOffset={clockOffset}
+      className="mt-6 flex w-full flex-col items-center rounded-2xl px-6 pb-3 pt-6"
+      digitsClassName="text-6xl"
+      pausedClassName="text-base"
+      expiredMessage="Time's up — please wrap up"
+    />
   );
 }

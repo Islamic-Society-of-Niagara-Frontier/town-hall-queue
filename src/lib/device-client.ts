@@ -11,17 +11,50 @@ function randomToken(): string {
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+// Storage can be unavailable (strict privacy modes, blocked third-party
+// storage). Fall back to sessionStorage, then memory, so the page still works —
+// the spot just won't survive closing the tab in that case.
+let memoryToken: string | null = null;
+let memoryName = "";
+
+function readStore(key: string): string | null {
+  for (const store of [() => localStorage, () => sessionStorage]) {
+    try {
+      const v = store().getItem(key);
+      if (v) return v;
+    } catch {
+      /* unavailable */
+    }
+  }
+  return null;
+}
+
+function writeStore(key: string, value: string) {
+  for (const store of [() => localStorage, () => sessionStorage]) {
+    try {
+      store().setItem(key, value);
+      return;
+    } catch {
+      /* try next */
+    }
+  }
+}
+
 export function getDeviceToken(): string {
-  let t = localStorage.getItem(TOKEN_KEY);
+  let t = readStore(TOKEN_KEY) ?? memoryToken;
   if (!t) {
     t = randomToken();
-    localStorage.setItem(TOKEN_KEY, t);
+    writeStore(TOKEN_KEY, t);
   }
+  memoryToken = t;
   return t;
 }
 
-export const getLastName = () => localStorage.getItem(NAME_KEY) ?? "";
-export const setLastName = (n: string) => localStorage.setItem(NAME_KEY, n);
+export const getLastName = () => readStore(NAME_KEY) ?? memoryName;
+export const setLastName = (n: string) => {
+  memoryName = n;
+  writeStore(NAME_KEY, n);
+};
 
 /** fetch() with the device token attached. */
 export function deviceFetch(url: string, init: RequestInit = {}) {

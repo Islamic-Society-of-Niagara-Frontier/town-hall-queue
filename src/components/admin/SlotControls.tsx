@@ -39,7 +39,8 @@ export default function SlotControls({ data, clockOffset, busy, act }: Props) {
           </p>
         </div>
 
-        <Timer timer={data.timer} durationS={data.durationS} clockOffset={clockOffset} className="text-7xl" />
+        <Timer timer={data.timer} durationS={data.durationS} clockOffset={clockOffset}
+          className="flex min-w-[13rem] flex-col items-center rounded-2xl px-8 pb-2 pt-4 text-sm" digitsClassName="text-7xl" />
 
         <div className="flex flex-wrap gap-2">
           <button className={`${btnPrimary} px-5 py-3 text-base`} disabled={busy || !next} onClick={start}
