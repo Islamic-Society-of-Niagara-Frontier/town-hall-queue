@@ -1,10 +1,10 @@
-import Header from "@/components/Header";
+import { isAdmin } from "@/lib/admin-auth";
+import AdminDashboard from "./AdminDashboard";
+import AdminLogin from "./AdminLogin";
 
-export default function AdminPage() {
-  return (
-    <main className="min-h-screen">
-      <Header />
-      <div className="p-6 text-ink-muted">Admin page — coming in Phase 3</div>
-    </main>
-  );
+export const dynamic = "force-dynamic";
+
+// F3.1: no queue data is rendered or fetched until the session is verified.
+export default async function AdminPage() {
+  return (await isAdmin()) ? <AdminDashboard /> : <AdminLogin />;
 }

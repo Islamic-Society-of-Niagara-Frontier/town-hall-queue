@@ -22,3 +22,37 @@ export interface ApiError {
   error: string;
   message: string;
 }
+
+export interface AdminEntry {
+  id: string;
+  name: string;
+  joinTime: number;
+  adminAdded: boolean;
+}
+
+export interface AdminStateResponse {
+  serverNow: number;
+  version: number;
+  durationS: number;
+  timer: TimerState;
+  speaker: AdminEntry | null;
+  /** Oldest join first. */
+  pending: AdminEntry[];
+  /** Queue order; index 0 is next. */
+  line: AdminEntry[];
+}
+
+export type AdminAction =
+  | { type: "approve"; id: string }
+  | { type: "reject"; id: string }
+  | { type: "add"; name: string }
+  | { type: "remove"; id: string }
+  | { type: "move"; id: string; toIndex: number }
+  | { type: "start" }
+  | { type: "pause" }
+  | { type: "resume" }
+  | { type: "endSlot" }
+  | { type: "resetTimer" }
+  | { type: "addTime" }
+  | { type: "setDuration"; minutes: number; seconds: number }
+  | { type: "clearAll" };

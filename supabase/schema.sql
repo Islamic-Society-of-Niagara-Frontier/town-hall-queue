@@ -161,10 +161,14 @@ begin
       as x(id uuid, name text, status entry_status, position integer,
            join_time timestamptz, admin_added boolean)
   loop
-    insert into entries (id, name, status, position, join_time, admin_added, device_hash)
-    values (r.id, r.name, r.status, r.position, coalesce(r.join_time, now()), coalesce(r.admin_added, false), null)
-    on conflict (id) do update
-      set status = excluded.status, position = excluded.position, updated_at = now();
+    -- Update existing rows; insert only genuinely new ones. (An upsert would
+    -- fail NOT NULL on `name` for existing rows, since only status/position are sent.)
+    update entries set status = r.status, position = r.position, updated_at = now()
+     where id = r.id;
+    if not found then
+      insert into entries (id, name, status, position, join_time, admin_added, device_hash)
+      values (r.id, r.name, r.status, r.position, coalesce(r.join_time, now()), coalesce(r.admin_added, false), null);
+    end if;
   end loop;
 
   if p_state is not null then
