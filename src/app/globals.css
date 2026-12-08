@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * THEME — the single place to rebrand.
+ * Values are space-separated RGB channels so Tailwind opacity modifiers work.
+ * The logo lives at public/logo.svg (rendered by src/components/Header.tsx).
+ */
+:root {
+  --brand: 37 99 235;        /* primary / normal timer color */
+  --brand-fg: 255 255 255;   /* text on brand */
+  --brand-soft: 219 234 254;
+  --surface: 248 250 252;    /* page background */
+  --surface-raised: 255 255 255;
+  --ink: 15 23 42;           /* main text */
+  --ink-muted: 100 116 139;
+  --danger: 220 38 38;       /* timer end color / destructive actions */
+  --success: 22 163 74;
+}
+
+html, body { height: 100%; }
+body { @apply bg-surface text-ink antialiased; }
+
+@keyframes timer-flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+.timer-flash { animation: timer-flash 1s steps(1, end) infinite; }
