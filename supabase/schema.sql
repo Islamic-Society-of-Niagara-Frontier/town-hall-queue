@@ -101,19 +101,30 @@ begin
   return to_jsonb(e) - 'device_hash';
 end $$;
 
--- Attendee's most recent entry with live position (1-based) if IN_LINE.
+-- Attendee's most recent entry (any status) with live 1-based rank if IN_LINE,
+-- the DB clock, and the timer state while this device is SPEAKING.
 create or replace function get_my_entry(p_device_hash text)
 returns jsonb language sql stable as $$
-  select case when e.id is null then null else
-    (to_jsonb(e) - 'device_hash') || jsonb_build_object(
-      'rank', case when e.status = 'IN_LINE' then (
-        select count(*) + 1 from entries o
-        where o.status = 'IN_LINE'
-          and (o.position < e.position or (o.position = e.position and o.join_time < e.join_time))
-      ) end
-    ) end
-  from (select * from entries where device_hash = p_device_hash
-        order by join_time desc limit 1) e;
+  with e as (
+    select * from entries where device_hash = p_device_hash
+    order by join_time desc limit 1
+  )
+  select jsonb_build_object(
+    'now', (extract(epoch from now()) * 1000)::bigint,
+    'entry', (
+      select (to_jsonb(e) - 'device_hash') || jsonb_build_object(
+        'rank', case when e.status = 'IN_LINE' then (
+          select count(*) + 1 from entries o
+          where o.status = 'IN_LINE'
+            and (o.position < e.position or (o.position = e.position and o.join_time < e.join_time))
+        ) end)
+      from e
+    ),
+    'state', (
+      select to_jsonb(s) from app_state s
+      where s.id = 1 and exists (select 1 from e where e.status = 'SPEAKING')
+    )
+  );
 $$;
 
 -- Attendee leaves (PENDING or IN_LINE -> LEFT). Bumps version so a concurrent

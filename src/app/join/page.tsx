@@ -1,10 +1,11 @@
 import Header from "@/components/Header";
+import JoinClient from "./JoinClient";
 
 export default function JoinPage() {
   return (
     <main className="min-h-screen">
       <Header />
-      <div className="p-6 text-ink-muted">Join page — coming in Phase 2</div>
+      <JoinClient />
     </main>
   );
 }
