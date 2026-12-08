@@ -24,7 +24,7 @@ type Props = {
 /**
  * F1.7 timer tile (owner revision): white tile like the others, with a thick
  * border. Navy border + navy digits until 0:30; from 0:30 the border and
- * digits turn red and flash once per second until the admin acts.
+ * digits turn red, and the BORDER flashes once per second until the admin acts.
  * Paused: stays red if ≤ 0:30, no flash, "Paused" label.
  * Shared by the display, the admin dashboard and the speaker's phone.
  */
@@ -36,8 +36,8 @@ export default function TimerTile({
 
   return (
     <div
-      // Border and digits both use the tile's text color (currentColor), so a
-      // single animation blinks them in perfect sync.
+      // The border uses the tile's text color (currentColor); the blink
+      // animates that color, so only the border flashes.
       className={`border-solid border-current bg-surface-raised ${v.warning ? "text-danger" : "text-brand"} ${v.flashing ? "timer-blink" : ""} ${className}`}
       data-warning={v.warning}
       data-flashing={v.flashing}
@@ -46,7 +46,8 @@ export default function TimerTile({
       <span
         role="timer"
         aria-label={`${v.label} remaining${v.paused ? ", paused" : ""}`}
-        className={`block font-bold tabular-nums leading-none ${digitsClassName}`}
+        // Digits set their own color so they stay solid (don't inherit the blink).
+        className={`block font-bold tabular-nums leading-none ${v.warning ? "text-danger" : "text-brand"} ${digitsClassName}`}
       >
         {v.label}
       </span>

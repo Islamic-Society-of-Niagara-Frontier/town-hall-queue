@@ -26,8 +26,8 @@
 html, body { height: 100%; }
 body { @apply bg-surface text-ink antialiased; }
 
-/* Timer flash (F1.7): from 0:30 the tile's red border and red digits blink
-   on/off once per second. 1 Hz is well under the WCAG 2.3.1 limit of
+/* Timer flash (F1.7): from 0:30 the tile's red border blinks on/off once
+   per second (digits stay solid red). 1 Hz is well under the WCAG 2.3.1 limit of
    3 flashes per second. */
 @keyframes timer-blink { 50% { color: rgb(var(--danger) / 0.15); } }
 .timer-blink { animation: timer-blink 1s steps(1, end) infinite; }

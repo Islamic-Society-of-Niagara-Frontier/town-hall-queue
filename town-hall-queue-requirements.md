@@ -129,7 +129,7 @@ Every participant is in exactly one state at a time:
 Visual behavior *(revised by owner, 2026-12-07 — replaces the original halfway color fade)*:
 - The timer sits in a tile with the **same white background as the other tiles** and a **thick border**.
 - **More than 0:30 remaining:** border and digits in the normal (brand) color.
-- **At ≤ 0:30 remaining:** border and digits turn **red immediately** (no fade) and **flash** (on/off about once per second).
+- **At ≤ 0:30 remaining:** border and digits turn **red immediately** (no fade); the **border flashes** (on/off about once per second) while the digits stay solid.
 - **At 0:00:** stops at `0:00`, red and flashing (see §9), and does **not** advance to the next person.
 - **Paused:** stops counting, stops flashing (stays red if ≤ 0:30), and shows a "Paused" label.
 - **No active slot:** shows the configured duration in the normal color (see §9).
