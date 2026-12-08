@@ -26,12 +26,12 @@
 html, body { height: 100%; }
 body { @apply bg-surface text-ink antialiased; }
 
-/* Timer tile flash (F1.7): a dark overlay pulses on/off once per second over
-   the tile color. Darkening keeps white digits readable (≥ 6.5:1) and 1 Hz is
-   well under the WCAG 2.3.1 limit of 3 flashes per second. */
-@keyframes timer-flash { 0%, 100% { opacity: 0; } 50% { opacity: 0.38; } }
-.timer-flash-overlay { animation: timer-flash 1s steps(1, end) infinite; }
+/* Timer flash (F1.7): from 0:30 the tile's red border and red digits blink
+   on/off once per second. 1 Hz is well under the WCAG 2.3.1 limit of
+   3 flashes per second. */
+@keyframes timer-blink { 50% { color: rgb(var(--danger) / 0.15); } }
+.timer-blink { animation: timer-blink 1s steps(1, end) infinite; }
 @media (prefers-reduced-motion: reduce) {
   /* Gentler fade instead of a hard on/off for users who ask for less motion. */
-  .timer-flash-overlay { animation: timer-flash 2s ease-in-out infinite; }
+  .timer-blink { animation: timer-blink 2s ease-in-out infinite; }
 }

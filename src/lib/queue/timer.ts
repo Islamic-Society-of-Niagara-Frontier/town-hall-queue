@@ -9,8 +9,9 @@ export interface TimerView {
   remainingMs: number;
   /** "M:SS" — never negative. */
   label: string;
-  /** 0 = normal brand color, 1 = full red. */
-  redRatio: number;
+  /** ≤ 0:30 left in an active slot: tile border + digits turn red. */
+  warning: boolean;
+  /** Warning and not paused: border + digits flash once per second. */
   flashing: boolean;
   paused: boolean;
   expired: boolean;
@@ -31,33 +32,23 @@ export function formatClock(ms: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-/**
- * Color rule (F1.7): normal for the first half of the slot, then a continuous
- * blend to full red, reaching 1 exactly at 0:00. Measured against the
- * CURRENT total (so Add time can move it back toward normal — F5.9).
- */
-export function redRatio(remaining: number, total: number): number {
-  if (total <= 0) return 1;
-  const half = total / 2;
-  if (remaining >= half) return 0;
-  return Math.min(1, Math.max(0, 1 - remaining / half));
-}
-
 /** Everything a timer component needs to render. `durationS` is the idle display. */
 export function timerView(t: TimerState, now: number, durationS: number): TimerView {
   if (t.totalMs == null) {
     const ms = durationS * 1000;
-    return { active: false, remainingMs: ms, label: formatClock(ms), redRatio: 0, flashing: false, paused: false, expired: false };
+    return { active: false, remainingMs: ms, label: formatClock(ms), warning: false, flashing: false, paused: false, expired: false };
   }
   const rem = remainingMs(t, now);
   const expired = rem <= 0;
+  // F1.7 (owner revision): navy until 0:30, then red; flashes until the admin
+  // acts (incl. at 0:00, §9), but never while paused.
+  const warning = rem <= FLASH_THRESHOLD_MS;
   return {
     active: true,
     remainingMs: rem,
     label: formatClock(rem),
-    redRatio: redRatio(rem, t.totalMs),
-    // Flash at ≤ 0:30 (incl. 0:00 — §9 default) but never while paused.
-    flashing: !t.paused && rem <= FLASH_THRESHOLD_MS,
+    warning,
+    flashing: warning && !t.paused,
     paused: t.paused,
     expired,
   };
@@ -99,26 +90,4 @@ export function addTime(t: TimerState, now: number, addMs = ADD_TIME_MS): TimerS
 
 export function clearTimer(): TimerState {
   return { ...EMPTY_TIMER };
-}
-
-// ---------- Color helper ----------
-
-export type RGB = [number, number, number];
-
-const toLinear = (c: number) => {
-  const x = c / 255;
-  return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-};
-const toSrgb = (l: number) => {
-  const x = l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055;
-  return Math.round(Math.min(1, Math.max(0, x)) * 255);
-};
-
-/**
- * Blend two sRGB colors in linear light. Mixing navy -> red this way gives a
- * rich wine-red midpoint instead of the muddy plum a naive RGB average makes.
- */
-export function mixRgb(from: RGB, to: RGB, ratio: number): RGB {
-  const r = Math.min(1, Math.max(0, ratio));
-  return [0, 1, 2].map((i) => toSrgb(toLinear(from[i]) + (toLinear(to[i]) - toLinear(from[i])) * r)) as RGB;
 }

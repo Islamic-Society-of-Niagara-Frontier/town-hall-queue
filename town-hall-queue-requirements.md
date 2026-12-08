@@ -126,18 +126,18 @@ Every participant is in exactly one state at a time:
 
 **F1.7 Timer display.** Counts down in `M:SS` from the current slot's duration.
 
-Color behavior:
-- **First 50% of the slot:** normal (brand) color.
-- **Last 50%:** transitions smoothly from the normal color to full red, reaching full red at 0:00.
-- **At ≤ 0:30 remaining:** flashes (pulses on/off about once per second), while still following the color rule above.
-- **At 0:00:** stops at `0:00`, solid or flashing red (see §9), and does **not** advance to the next person.
-- **Paused:** stops counting, stops flashing, and shows a "Paused" label.
-- **No active slot:** shows the configured duration in the normal color (or is hidden — see §9).
+Visual behavior *(revised by owner, 2026-12-07 — replaces the original halfway color fade)*:
+- The timer sits in a tile with the **same white background as the other tiles** and a **thick border**.
+- **More than 0:30 remaining:** border and digits in the normal (brand) color.
+- **At ≤ 0:30 remaining:** border and digits turn **red immediately** (no fade) and **flash** (on/off about once per second).
+- **At 0:00:** stops at `0:00`, red and flashing (see §9), and does **not** advance to the next person.
+- **Paused:** stops counting, stops flashing (stays red if ≤ 0:30), and shows a "Paused" label.
+- **No active slot:** shows the configured duration in the normal color (see §9).
 
 **AC**
-- [ ] With a 2:00 slot, the color is unchanged until 1:00 remaining, then changes continuously (no visible steps of more than ~1 second) and is fully red at 0:00.
-- [ ] With a 0:45 slot, the color starts changing at 0:22 / 0:23.
-- [ ] Flashing begins at 0:30 and not before. For a slot of 30 seconds or less, it flashes from the start.
+- [ ] With a 2:00 slot, border and digits stay the normal color until 0:31 and turn red at 0:30.
+- [ ] Flashing begins at 0:30 and not before. For a slot of 30 seconds or less, it is red and flashes from the start.
+- [ ] Adding time that takes the remaining time above 0:30 returns the tile to the normal color.
 - [ ] Timer never shows negative values.
 - [ ] Display, admin page, and any other open display stay within 1 second of each other. Refreshing the display mid-slot shows the correct remaining time (timer state lives on the server, not the page).
 - [ ] When time reaches 0:00, the Now Speaking person and the line stay unchanged until the admin acts.
@@ -286,7 +286,7 @@ Mobile-first. Must work on current iOS Safari and Android Chrome at 360px wide.
 
 **AC**
 - [ ] Only enabled while someone is `SPEAKING`.
-- [ ] Color and flashing return to the start-of-slot state.
+- [ ] Color and flashing return to the start-of-slot state (normal color unless the slot is 0:30 or shorter).
 - [ ] If paused, the timer stays paused at the full duration (see §9).
 
 **F5.9 Add time.** Adds 30 seconds to the current slot.
@@ -294,7 +294,7 @@ Mobile-first. Must work on current iOS Safari and Android Chrome at 360px wide.
 **AC**
 - [ ] Only enabled while someone is `SPEAKING` (including at 0:00).
 - [ ] Adding time at 0:00 restarts the countdown from 0:30.
-- [ ] The red/flash rules are recalculated against the **new total** slot length (so color may step back toward normal).
+- [ ] The red/flash rule is re-evaluated against the new remaining time (so the tile may return to the normal color).
 
 **F5.10 Clear all.** Empties the pending list and line, and ends any active slot.
 
@@ -368,7 +368,7 @@ These weren't specified. They're reasonable defaults — change them here if nee
 |---|---|
 | Default slot duration | 2:00 |
 | Max name length | 40 characters |
-| Timer at 0:00 | Stays at `0:00`, full red, keeps flashing until the admin acts |
+| Timer at 0:00 | Stays at `0:00`, red border and digits, keeps flashing until the admin acts |
 | Idle timer (no active slot) | Shows configured duration in normal color |
 | Start while a slot is running | Allowed; asks "End [name]'s slot and start the next person?" |
 | Reset timer while paused | Resets to full duration and stays paused |

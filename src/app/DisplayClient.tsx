@@ -42,30 +42,30 @@ export default function DisplayClient() {
         </ol>
       </section>
 
-      {/* Center: the whole tile is the timer (color blend + flash) */}
+      {/* Center: timer tile — thick border + digits turn red and flash at ≤ 0:30 */}
       {state ? (
         <Timer
           timer={state.timer}
           durationS={state.durationS}
           clockOffset={clockOffset.current}
-          className="flex min-h-0 flex-col items-center justify-center rounded-3xl p-[3vh] text-center shadow-sm"
+          className="flex min-h-0 flex-col items-center justify-center rounded-3xl border-[max(8px,1vh)] p-[3vh] text-center shadow-sm"
           pausedClassName="text-[max(20px,2.4vh)]"
           digitsClassName="mt-[4vh] text-[max(120px,17vh)]"
           footer={
             !state.speaker && line[0] ? (
-              <p className="mt-[1vh] text-[max(24px,3vh)] text-white/85">
-                Up next: <span className="font-semibold text-white">{line[0].name}</span>
+              <p className="mt-[1vh] text-[max(24px,3vh)] text-ink-muted">
+                Up next: <span className="font-semibold text-ink">{line[0].name}</span>
               </p>
             ) : null
           }
         >
-          <p className="text-[max(18px,2.2vh)] font-semibold uppercase tracking-widest text-white/85">Now speaking</p>
-          <p className="mt-[1vh] line-clamp-2 break-words text-[max(36px,5.5vh)] font-bold leading-tight">
+          <p className="text-[max(18px,2.2vh)] font-semibold uppercase tracking-widest text-ink-muted">Now speaking</p>
+          <p className="mt-[1vh] line-clamp-2 break-words text-[max(36px,5.5vh)] font-bold leading-tight text-ink">
             {state.speaker?.name ?? "—"}
           </p>
         </Timer>
       ) : (
-        <section className="rounded-3xl bg-brand shadow-sm" />
+        <section className="rounded-3xl border-[max(8px,1vh)] border-brand bg-surface-raised shadow-sm" />
       )}
 
       {/* Right: total + live line */}

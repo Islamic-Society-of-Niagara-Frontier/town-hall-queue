@@ -9,7 +9,7 @@ export default function SpeakerCountdown({ timer, durationS, clockOffset }: { ti
       timer={timer}
       durationS={durationS}
       clockOffset={clockOffset}
-      className="mt-6 flex w-full flex-col items-center rounded-2xl px-6 pb-3 pt-6"
+      className="mt-6 flex w-full flex-col items-center rounded-2xl border-[6px] px-6 pb-3 pt-6"
       digitsClassName="text-6xl"
       pausedClassName="text-base"
       expiredMessage="Time's up — please wrap up"
