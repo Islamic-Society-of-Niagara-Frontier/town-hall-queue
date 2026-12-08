@@ -56,3 +56,20 @@ export type AdminAction =
   | { type: "addTime" }
   | { type: "setDuration"; minutes: number; seconds: number }
   | { type: "clearAll" };
+
+/**
+ * What the display (and everyone) may see. Never contains pending people.
+ * Broadcast on the public Realtime channel after every change.
+ */
+export interface PublicState {
+  serverNow: number;
+  version: number;
+  durationS: number;
+  timer: TimerState;
+  speaker: { id: string; name: string } | null;
+  /** Queue order; index 0 is next. */
+  line: { id: string; name: string }[];
+}
+
+export const REALTIME_CHANNEL = "queue";
+export const REALTIME_EVENT = "state";

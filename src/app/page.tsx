@@ -1,10 +1,11 @@
 import Header from "@/components/Header";
+import DisplayClient from "./DisplayClient";
 
 export default function DisplayPage() {
   return (
-    <main className="flex h-screen flex-col">
+    <main className="flex h-screen flex-col overflow-hidden">
       <Header size="lg" />
-      <div className="flex flex-1 items-center justify-center text-3xl text-ink-muted">Display page — coming in Phase 4</div>
+      <DisplayClient />
     </main>
   );
 }

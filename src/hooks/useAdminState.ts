@@ -1,11 +1,11 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { AdminAction, AdminStateResponse } from "@/lib/api-types";
-
-const POLL_MS = 2000;
+import { useLiveSync } from "./useLiveSync";
 
 /**
- * Admin dashboard state: polls /api/admin/state and runs actions via
+ * Admin dashboard state: refetches /api/admin/state on every realtime
+ * broadcast (plus fallback polling), and runs actions via
  * /api/admin/action (which returns the fresh state).
  * A poll that started before a mutation is discarded so it can't undo an
  * optimistic update (e.g. a drag) with stale data.
@@ -81,18 +81,9 @@ export function useAdminState() {
     [accept, refresh],
   );
 
-  useEffect(() => {
-    refresh();
-    const id = setInterval(refresh, POLL_MS);
-    const onVisible = () => document.visibilityState === "visible" && refresh();
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("online", refresh);
-    return () => {
-      clearInterval(id);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("online", refresh);
-    };
-  }, [refresh]);
+  // Any broadcast means "something changed" -> refetch the full admin view
+  // (pending names are never broadcast publicly).
+  useLiveSync(refresh);
 
   return { data, offline, error, setError, busy, act, clockOffset };
 }

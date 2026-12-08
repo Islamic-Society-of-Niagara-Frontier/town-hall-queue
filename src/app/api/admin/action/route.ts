@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { requireAdmin } from "@/lib/admin-auth";
 import { toAdminState } from "@/lib/admin-state";
+import { broadcastState } from "@/lib/broadcast";
 import type { AdminAction } from "@/lib/api-types";
 import { err, ok, SERVER_ERROR } from "@/lib/http";
 import { QueueError } from "@/lib/queue/ordering";
@@ -57,7 +58,9 @@ export async function POST(req: Request) {
       if (!reducer) return err(400, "bad_request", "Invalid action.");
       await runAdminAction(reducer);
     }
-    return ok(toAdminState(await loadSnapshot()));
+    const snap = await loadSnapshot();
+    await broadcastState(snap);
+    return ok(toAdminState(snap));
   } catch (e) {
     if (e instanceof QueueError) return err(e.httpStatus, e.code, e.message);
     return SERVER_ERROR(e);

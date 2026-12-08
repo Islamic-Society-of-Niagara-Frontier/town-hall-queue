@@ -1,3 +1,4 @@
+import { broadcastState } from "@/lib/broadcast";
 import { deviceHashFrom } from "@/lib/device";
 import { err, NO_DEVICE, ok, SERVER_ERROR } from "@/lib/http";
 import { validateName } from "@/lib/queue/validation";
@@ -22,5 +23,6 @@ export async function POST(req: Request) {
     }
     return SERVER_ERROR(error);
   }
+  await broadcastState(); // lets admins see the new pending request
   return ok({ ok: true }, 201);
 }
